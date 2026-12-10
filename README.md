@@ -726,10 +726,10 @@ Then in a Character Actor, use the Template with the following fields:
 
 | Actor Type       | Note Location |
 | ---------------- | ------------- |
-| **Headquarter**  | Headquarter   |
-| **NPC**          | NPC           |
-| **Player Actor** | Player Actor  |
-| **Vaesen**       | Vaesen        |
+| **Headquarter**  | Notes         |
+| **NPC**          | Notes         |
+| **Player Actor** | Notes         |
+| **Vaesen**       | Notes         |
 
 ### Warhammer 40,000 Roleplay: Imperium Maledictum
 
