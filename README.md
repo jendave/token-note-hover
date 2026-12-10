@@ -90,6 +90,7 @@ Many systems are directly supported by [Token Note Hover](https://foundryvtt.com
 * [Dungeon Crawl Classics](#dungeon-crawl-classics)
 * [Dungeons & Dragons Fifth Edition](#dungeons--dragons-fifth-edition)
 * [Fallout: The Roleplaying Game](#fallout-the-roleplaying-game)
+* [Fate Core Official](#fate-core-official)
 * [Forbidden Lands](#forbidden-lands)
 * [GURPS 4th Edition Game Aid (Unofficial)](#gurps-4th-edition-game-aid-unofficial)
 * [Ironsworn/Starforged](#ironswornstarforged)
