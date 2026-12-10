@@ -46,6 +46,7 @@ import { shadowrun5e } from './systems/shadowrun5e.js';
 import { tor2e } from './systems/tor2e.js';
 import { taf } from './systems/taf.js';
 import { vaesen } from './systems/vaesen.js';
+import { fateCoreOfficial } from './systems/fate-core-official.js';
 
 /**
  * A HUD extension that shows the Note preview
@@ -255,6 +256,9 @@ export default class TokenNoteHoverHUD extends foundry.applications.hud.BasePlac
         break;
       case 'vaesen':
         tempContent = await vaesen(actor, displayImages);
+        break;
+      case 'fate-core-official':
+        tempContent = await fateCoreOfficial(actor, displayImages);
         break;
     }
 

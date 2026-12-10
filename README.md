@@ -420,6 +420,16 @@ Then in a Character Actor, use the Template with the following fields:
 | **Settlement**          | Data          |
 | **Vehicle**             | Data          |
 
+### Fate Core Official
+
+[Fate Core Official](https://foundryvtt.com/packages/fate-core-official)
+
+![Screenshot](https://github.com/jendave/token-note-hover/blob/main/docs/screenshot_fate-core-official.jpg?raw=true)
+
+| Actor Type        | Note Location |
+| ----------------- | ------------- |
+| **New Character** | Notes         |
+
 ### Forbidden Lands
 
 [Forbidden Lands](https://foundryvtt.com/packages/forbidden-lands)

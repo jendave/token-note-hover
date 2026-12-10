@@ -2,6 +2,10 @@
 
 [Token Note Hover](https://foundryvtt.com/packages/token-note-hover)
 
+## [4.1.7](https://github.com/jendave/token-note-hover/blob/main/CHANGELOG.md) (2026-12-10)
+
+* Added support for [Fate Core Official](https://foundryvtt.com/packages/fate-core-official).
+
 ## [4.1.6](https://github.com/jendave/token-note-hover/blob/main/CHANGELOG.md) (2026-12-09)
 
 * Added support for [Vaesen](https://foundryvtt.com/packages/vaesen).
