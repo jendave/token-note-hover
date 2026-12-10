@@ -113,6 +113,7 @@ Many systems are directly supported by [Token Note Hover](https://foundryvtt.com
 * [Tormenta20](#tormenta20)
 * [Twodsix - Cepheus \& Traveller](#twodsix---cepheus--traveller)
 * [Universal Tabletop System](#universal-tabletop-system)
+* [Vaesen](#vaesen)
 * [Warhammer 40,000 Roleplay: Imperium Maledictum](#warhammer-40000-roleplay-imperium-maledictum)
 * [Warhammer 40,000 Roleplay: Wrath \& Glory](#warhammer-40000-roleplay-wrath--glory)
 * [Warhammer Fantasy Roleplay 4th Edition](#warhammer-fantasy-roleplay-4th-edition)
@@ -716,6 +717,19 @@ Then in a Character Actor, use the Template with the following fields:
 | --------------- | ------------- |
 | **Chess Piece** | Piece         |
 | **Game Token**  | Resource      |
+
+### Vaesen
+
+[Vaesen](https://foundryvtt.com/packages/vaesen)
+
+![Screenshot](https://github.com/jendave/token-note-hover/blob/main/docs/screenshot_vaesen.jpg?raw=true)
+
+| Actor Type       | Note Location |
+| ---------------- | ------------- |
+| **Headquarter**  | Headquarter   |
+| **NPC**          | NPC           |
+| **Player Actor** | Player Actor  |
+| **Vaesen**       | Vaesen        |
 
 ### Warhammer 40,000 Roleplay: Imperium Maledictum
 

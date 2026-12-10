@@ -45,6 +45,7 @@ import { cosmereRPG } from './systems/cosmere-rpg.js';
 import { shadowrun5e } from './systems/shadowrun5e.js';
 import { tor2e } from './systems/tor2e.js';
 import { taf } from './systems/taf.js';
+import { vaesen } from './systems/vaesen.js';
 
 /**
  * A HUD extension that shows the Note preview
@@ -251,6 +252,9 @@ export default class TokenNoteHoverHUD extends foundry.applications.hud.BasePlac
         break;
       case 'taf':
         tempContent = await taf(actor, displayImages);
+        break;
+      case 'vaesen':
+        tempContent = await vaesen(actor, displayImages);
         break;
     }
 
