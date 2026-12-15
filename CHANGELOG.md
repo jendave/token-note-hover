@@ -2,6 +2,23 @@
 
 [Token Note Hover](https://foundryvtt.com/packages/token-note-hover)
 
+## [5.0.0](https://github.com/jendave/token-note-hover/blob/main/CHANGELOG.md) (2026-12-13)
+
+* The tooltip is now built into the module instead of relying on the jQuery PowerTip library.
+* Secret sections in notes were hidden from everyone, including the actor's owners and the GM. Owners and GMs now see them.
+* With "Display Images" off, any text on the same line as an image was deleted along with the image.
+* The default "Tooltip Placement" and "Tooltip Position on Screen" settings were invalid, so new installs could place the tooltip in the wrong spot.
+* Selecting a token before hovering over any token caused an error.
+* The word "undefined" appeared in some tooltips when a field was empty.
+* Tooltips failed on actors with missing fields.
+* Multiple fixes to various systems.
+* Actor and item names containing characters such as `<` could break the tooltip.
+* The tooltip now closes after the close delay when the pointer leaves the tooltip itself, not only the token.
+* Only the files for your game system are loaded, instead of support for all systems.
+* The `tokenNoteHover.createContent` hook keeps the same signature. `contentMap.content` is now an empty string instead of `null` when there are no notes, so appending to it is safe.
+* Content added through the hook is now enriched and image-filtered the same way as the module's own content. Secrets are shown only to the actor's owners.
+* `canvas.hud.tokenNoteHover` no longer exists.
+
 ## [4.1.7](https://github.com/jendave/token-note-hover/blob/main/CHANGELOG.md) (2026-12-10)
 
 * Added support for [Fate Core Official](https://foundryvtt.com/packages/fate-core-official).

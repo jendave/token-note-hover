@@ -19,7 +19,13 @@
       },
       "OwnershipPermissionsRequired": {
         "Name": "Ownership Permissions Required",
-        "Hint": "Token ownership permissions required to view the notes."
+        "Hint": "Token ownership permissions required to view the notes.",
+        "Choices": {
+          "None": "None",
+          "Limited": "Limited",
+          "Observer": "Observer",
+          "Owner": "Owner"
+        }
       },
       "TooltipPlacement": {
         "Name": "Tooltip Placement",
@@ -115,6 +121,25 @@
           "MetaRight": "Command Right Mac"
         }
       }
+    },
+    "Notes": {
+      "GMNotes": "GM Notes",
+      "DirectorNotes": "Director Notes",
+      "PrivateNotes": "Private Notes",
+      "Notes": "Notes",
+      "PartyMembers": "Party Members",
+      "PartyDetails": "Party Details",
+      "GroupMembers": "Group Members",
+      "GroupDetails": "Group Details",
+      "Partner": "Partner",
+      "Resource": "Resource",
+      "Value": "Value",
+      "Max": "Max",
+      "Piece": "Piece",
+      "Ship": "Ship",
+      "Commander": "Commander",
+      "Upkeep": "Upkeep",
+      "LocationType": "Location Type"
     }
   }
 }

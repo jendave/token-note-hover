@@ -81,8 +81,16 @@ jobs:
       - name: NPM Install packages
         run: npm ci
 
-      # Assemble the distributable module under dist/ (this module has no
-      # compendium packs, so the build just stages the module source and docs).
+      # Never publish a release that fails lint or tests.
+      - name: Lint
+        run: npm run lint
+
+      - name: Test
+        run: npm test
+
+      # Validate the source (manifest, imports, system registry) and stage the
+      # module plus docs under dist/. There is no bundling step: Foundry loads
+      # the native ES modules directly.
       - name: Build Module
         run: npm run build
 

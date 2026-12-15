@@ -1,34 +1,203 @@
-#powerTip .token-note-hover-hud-container {
-  overflow-y: scroll;
-  max-height: 500px;
+/* Token Note Hover tooltip. Themes only set the custom properties below. */
+
+#token-note-hover.token-note-hover-tooltip {
+  --tnh-background: rgba(0, 0, 0, 0.8);
+  --tnh-background-image: none;
+  --tnh-border: rgba(0, 0, 0, 0.8);
+  --tnh-color: #ffffff;
+  --tnh-shadow: none;
+  --tnh-arrow-size: 10px;
+
+  position: fixed;
+  z-index: 2147483647;
+  box-sizing: border-box;
+  max-width: min(var(--tnh-max-width, 800px), calc(100vw - 20px));
+  padding: 10px;
+  border: 1px solid var(--tnh-border);
+  border-radius: 6px;
+  background-color: var(--tnh-background);
+  background-image: var(--tnh-background-image);
+  background-repeat: repeat;
+  box-shadow: var(--tnh-shadow);
+  color: var(--tnh-color);
+  font-size: var(--tnh-font-size, 1rem);
+  cursor: default;
+  pointer-events: auto;
 }
 
-.token-note-hover-hud,
-.token-note-hover-hud>img,
-.token-note-hover-hud-v2,
-.token-note-hover-hud-v2>img {
+#token-note-hover.token-note-hover-tooltip[hidden] {
+  display: none;
+}
+
+#token-note-hover .token-note-hover-hud-container {
+  max-height: 500px;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+  scrollbar-width: thin;
+}
+
+#token-note-hover img {
+  max-width: 100%;
+  height: auto;
   border: none;
 }
 
 .token-note-hover-hud-h2 {
-  /* Adjust as needed for H2 size */
+  display: block;
+  margin: 0 0 0.83em;
   font-size: 1.5em;
   font-weight: bold;
-  /* Default H2 margin */
-  margin-top: 0.83em;
-  /* Default H2 margin */
-  margin-bottom: 0.83em;
-  /* Headings are block-level elements */
-  display: block;
 }
 
 .token-note-hover-hud-h3 {
-  /* Approximate default h3 font size */
+  display: block;
+  margin: 1em 0;
   font-size: 1.17em;
   font-weight: bold;
-  display: block;
-  /* Approximate default h3 top margin */
-  margin-top: 1em;
-  /* Approximate default h3 bottom margin */
-  margin-bottom: 1em;
+}
+
+/* ---------------------------------- Arrows --------------------------------- */
+
+#token-note-hover::before {
+  content: "";
+  position: absolute;
+  width: 0;
+  height: 0;
+  border: var(--tnh-arrow-size) solid transparent;
+}
+
+#token-note-hover[data-placement^="top-"]::before,
+#token-note-hover[data-placement^="bottom-"]::before {
+  display: none;
+}
+
+/* Tooltip above the token: arrow on the bottom edge, pointing down. */
+#token-note-hover[data-placement^="n"]::before {
+  top: 100%;
+  border-top-color: var(--tnh-border);
+  border-bottom-width: 0;
+}
+
+/* Tooltip below the token: arrow on the top edge, pointing up. */
+#token-note-hover[data-placement^="s"]::before {
+  bottom: 100%;
+  border-bottom-color: var(--tnh-border);
+  border-top-width: 0;
+}
+
+#token-note-hover[data-placement="n"]::before,
+#token-note-hover[data-placement="s"]::before {
+  left: calc(50% - var(--tnh-arrow-size));
+}
+
+#token-note-hover[data-placement="ne"]::before,
+#token-note-hover[data-placement="se"]::before,
+#token-note-hover[data-placement="nw-alt"]::before,
+#token-note-hover[data-placement="sw-alt"]::before {
+  left: 10px;
+}
+
+#token-note-hover[data-placement="nw"]::before,
+#token-note-hover[data-placement="sw"]::before,
+#token-note-hover[data-placement="ne-alt"]::before,
+#token-note-hover[data-placement="se-alt"]::before {
+  right: 10px;
+}
+
+#token-note-hover[data-placement="e"]::before {
+  right: 100%;
+  top: calc(50% - var(--tnh-arrow-size));
+  border-right-color: var(--tnh-border);
+  border-left-width: 0;
+}
+
+#token-note-hover[data-placement="w"]::before {
+  left: 100%;
+  top: calc(50% - var(--tnh-arrow-size));
+  border-left-color: var(--tnh-border);
+  border-right-width: 0;
+}
+
+/* ---------------------------------- Themes --------------------------------- */
+
+#token-note-hover[data-theme="blue"],
+#token-note-hover[data-theme="dark"],
+#token-note-hover[data-theme="green"],
+#token-note-hover[data-theme="light"],
+#token-note-hover[data-theme="orange"],
+#token-note-hover[data-theme="purple"],
+#token-note-hover[data-theme="red"],
+#token-note-hover[data-theme="yellow"] {
+  --tnh-color: #000000;
+  --tnh-shadow:
+    0 1px 1px rgba(0, 0, 0, 0.15),
+    0 2px 1px rgba(255, 255, 255, 0.5) inset,
+    0 -2px 2px var(--tnh-inner-shadow) inset;
+}
+
+#token-note-hover[data-theme="blue"] {
+  --tnh-background: #d2e6fa;
+  --tnh-border: #4b91d2;
+  --tnh-inner-shadow: #a5d2fa;
+}
+
+#token-note-hover[data-theme="dark"] {
+  --tnh-background: #424242;
+  --tnh-border: #000000;
+  --tnh-color: #ffffff;
+  --tnh-inner-shadow: #323232;
+}
+
+#token-note-hover[data-theme="green"] {
+  --tnh-background: #f0ffb9;
+  --tnh-border: #9bc800;
+  --tnh-inner-shadow: #dcf582;
+}
+
+#token-note-hover[data-theme="light"] {
+  --tnh-background: #f2f2f2;
+  --tnh-border: #acacac;
+  --tnh-inner-shadow: #dcdcdc;
+}
+
+#token-note-hover[data-theme="orange"] {
+  --tnh-background: #ffcdaf;
+  --tnh-border: #f5a550;
+  --tnh-inner-shadow: #fab482;
+}
+
+#token-note-hover[data-theme="purple"] {
+  --tnh-background: #ebd2fa;
+  --tnh-border: #914bd2;
+  --tnh-inner-shadow: #d796ff;
+}
+
+#token-note-hover[data-theme="red"] {
+  --tnh-background: #ffc8c3;
+  --tnh-border: #eb5037;
+  --tnh-inner-shadow: #f5aa9b;
+}
+
+#token-note-hover[data-theme="yellow"] {
+  --tnh-background: #ffffb4;
+  --tnh-border: #fafa50;
+  --tnh-inner-shadow: #fafa6e;
+}
+
+#token-note-hover[data-theme="oceanic"] {
+  --tnh-background: #fff7e6;
+  --tnh-border: #0c092a;
+  --tnh-color: #0c092a;
+}
+
+#token-note-hover[data-theme="phosphor"] {
+  --tnh-border: var(--ironsworn-color-light, #ffffff);
+  --tnh-color: var(--ironsworn-color-light, #ffffff);
+}
+
+#token-note-hover[data-theme="zinc"] {
+  --tnh-background: transparent;
+  --tnh-background-image: url("../../../ui/parchment.jpg");
+  --tnh-border: #000000;
+  --tnh-color: #000000;
 }

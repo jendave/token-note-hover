@@ -4,7 +4,24 @@
   "description": "Token Note Hover module for Foundry VTT",
   "license": "SEE LICENSE IN LICENSE",
   "scripts": {
-    "clean": "rm -rf dist",
-    "build": "npm run clean && script/stage-dist"
+    "clean": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\"",
+    "build": "node script/build.mjs",
+    "build:watch": "node script/build.mjs --watch",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "check": "npm run lint && npm run test && npm run build"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.0",
+    "jsdom": "^31.3.0",
+    "vitest": "^5.1.2"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=22"
   }
 }

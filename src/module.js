@@ -1,158 +1,111 @@
 import CONSTANTS from './scripts/constants.js';
-import registerSettings from './scripts/settings.js';
-import TokenNoteHoverHUD from './scripts/TokenNoteHoverHUD.js';
+import registerSettings, { readTooltipSettings } from './scripts/settings.js';
+import { foundryRenderOptions, renderNotes } from './scripts/notes/render.js';
+import { loadSystemDefinition } from './scripts/systems/index.js';
+import TooltipController from './scripts/tooltip/TooltipController.js';
 
-function isKeyHeld(key) {
-  // Access the internal Set of currently pressed keys.
-  // It stores the "code" property of the KeyboardEvent.
-  // console.log('game.keyboard.downKeys', game.keyboard.downKeys);
-  return game.keyboard.downKeys.has(key);
+/** @type {Promise<import('./scripts/notes/engine.js').SystemDefinition|null>|null} */
+let definitionPromise = null;
+
+/** @type {TooltipController|null} */
+let controller = null;
+
+const setting = (name) => game.settings.get(CONSTANTS.MODULE_ID, name);
+
+/**
+ * Lazily load the active system's definition once.
+ *
+ * @returns {Promise<import('./scripts/notes/engine.js').SystemDefinition|null>}
+ */
+function systemDefinition() {
+    definitionPromise ??= loadSystemDefinition(game.system.id).catch((error) => {
+        console.error(`${CONSTANTS.MODULE_TITLE} | Failed to load support for system "${game.system.id}"`, error);
+        return null;
+    });
+    return definitionPromise;
 }
 
 /**
- * OnMouseOver
+ * Resolve the "system" theme to a concrete theme name.
  *
- * @param {*} event
+ * @param {string} theme
+ * @returns {string}
  */
-// eslint-disable-next-line no-unused-vars
-function onMouseOver(event) {
-  if (game.settings.get(CONSTANTS.MODULE_ID, 'hoverEnabled')) {
-    canvas.hud.tokenNoteHover.isHovered = true;
-  }
+function resolveTheme(theme) {
+    if (theme !== 'system') return theme;
+    if (game.system.id === 'foundry-ironsworn' && game.settings.settings.has('foundry-ironsworn.color-scheme')) {
+        return game.settings.get('foundry-ironsworn', 'color-scheme') || 'default';
+    }
+    return 'default';
 }
 
 /**
- * onMouseLeave
+ * The token's bounds (or the mouse position) in viewport coordinates.
  *
- * @param {*} event
+ * @param {object} token
+ * @param {import('./scripts/settings.js').TooltipSettings} settings
+ * @returns {import('./scripts/tooltip/position.js').Rect}
  */
-// eslint-disable-next-line no-unused-vars
-function onMouseLeave(event) {
-  if (game.settings.get(CONSTANTS.MODULE_ID, 'hoverEnabled')) {
-    canvas.hud.tokenNoteHover.isHovered = false;
-  }
+function anchorRect(token, settings) {
+    if (settings.useMousePosition) {
+        const { x, y } = canvas.clientCoordinatesFromCanvas(canvas.mousePosition);
+        return { left: x, top: y, width: 0, height: 0 };
+    }
+    const topLeft = canvas.clientCoordinatesFromCanvas({ x: token.x, y: token.y });
+    const bottomRight = canvas.clientCoordinatesFromCanvas({ x: token.x + token.w, y: token.y + token.h });
+    return { left: topLeft.x, top: topLeft.y, width: bottomRight.x - topLeft.x, height: bottomRight.y - topLeft.y };
 }
 
-/* -------------------------------------------------------------------------- */
-/*                                    Hooks                                   */
-/* -------------------------------------------------------------------------- */
+/**
+ * Width taken by the sidebar on the right of the screen.
+ *
+ * @returns {number}
+ */
+function sidebarInset() {
+    const sidebar = document.getElementById('sidebar');
+    if (!sidebar) return 0;
+    return Math.max(0, window.innerWidth - sidebar.getBoundingClientRect().left);
+}
 
-/* ------------------------------------ */
-/* Initialize module                    */
-/* ------------------------------------ */
+/**
+ * Render the tooltip content for a token.
+ *
+ * @param {object} token
+ * @returns {Promise<import('./scripts/tooltip/TooltipController.js').TooltipContent|null>}
+ */
+async function renderContent(token) {
+    const { actor } = token;
+    const html = await renderNotes(actor, foundryRenderOptions(await systemDefinition()));
+    return html ? { title: actor.name, html } : null;
+}
+
+/**
+ * @returns {TooltipController}
+ */
+function getController() {
+    controller ??= new TooltipController({
+        getSettings: () => readTooltipSettings(setting),
+        renderContent,
+        getAnchorRect: anchorRect,
+        getRightInset: sidebarInset,
+        isKeyHeld: (code) => game.keyboard?.downKeys?.has(code) ?? false,
+        resolveTheme,
+    });
+    return controller;
+}
+
+const hide = () => controller?.hide();
+
 Hooks.once('init', () => {
-  registerSettings();
+    registerSettings();
 });
 
-/**
- * Hook on render HUD
- */
-// eslint-disable-next-line no-unused-vars
-Hooks.on('renderTokenNoteHoverHUD', (app, html, data) => {
-  if (game.settings.get(CONSTANTS.MODULE_ID, 'hoverEnabled')) {
-    if (!canvas.hud.tokenNoteHover) {
-      canvas.hud.tokenNoteHover = new TokenNoteHoverHUD();
-    }
-  }
+Hooks.once('ready', () => {
+    systemDefinition();
 });
 
-// eslint-disable-next-line no-unused-vars
-Hooks.on('renderTokenHUD', (obj, html) => {
-  if (game.settings.get(CONSTANTS.MODULE_ID, 'hoverEnabled')) {
-    const tooltipCloseDelay = game.settings.get(CONSTANTS.MODULE_ID, 'tooltipCloseDelay');
-    setTimeout(() => canvas.hud.tokenNoteHover.hide(), tooltipCloseDelay);
-  }
-});
+Hooks.on('hoverToken', (token, hovered) => getController().onHover(token, hovered));
 
-// eslint-disable-next-line no-unused-vars
-Hooks.on('controlToken', (obj, html) => {
-  if (game.settings.get(CONSTANTS.MODULE_ID, 'hoverEnabled')) {
-    const tooltipCloseDelay = game.settings.get(CONSTANTS.MODULE_ID, 'tooltipCloseDelay');
-    setTimeout(() => canvas.hud.tokenNoteHover.hide(), tooltipCloseDelay);
-  }
-});
-
-// Guard against out-of-order hover timers when moving rapidly between tokens.
-let openTimeoutId = null;
-let closeTimeoutId = null;
-let hoverSeq = 0;
-
-/**
- * Hook on Note hover
- */
-Hooks.on('hoverToken', (note, hovered) => {
-
-  const element = document.querySelector('#container.token-note-hover-hud-container');
-
-  if (element) {
-    element.addEventListener('mouseover', onMouseOver);
-    element.addEventListener('mouseleave', onMouseLeave);
-  }
-
-  if (game.settings.get(CONSTANTS.MODULE_ID, 'hoverEnabled')) {
-    if (note.hasActiveHUD === false && note.controlled === false) {
-      const ownershipPermissionsRequired = game.settings.get(CONSTANTS.MODULE_ID, 'ownershipPermissionsRequired');
-      const tooltipOpenDelay = game.settings.get(CONSTANTS.MODULE_ID, 'tooltipOpenDelay');
-      const tooltipCloseDelay = game.settings.get(CONSTANTS.MODULE_ID, 'tooltipCloseDelay');
-      const useHotkeyToOpenTooltip = game.settings.get(CONSTANTS.MODULE_ID, 'useHotkeyToOpenTooltip');
-      const hotkeyToOpenTooltip = game.settings.get(CONSTANTS.MODULE_ID, 'hotkeyToOpenTooltip');
-
-      let hotKeyPressed = false;
-      if (isKeyHeld(hotkeyToOpenTooltip)) {
-        hotKeyPressed = true;
-      }
-
-      if (!canvas.hud.tokenNoteHover) {
-        canvas.hud.tokenNoteHover = new TokenNoteHoverHUD();
-      }
-
-      // Invalidate any previously scheduled open/close.
-      hoverSeq += 1;
-      const seq = hoverSeq;
-
-      if (openTimeoutId) {
-        clearTimeout(openTimeoutId);
-        openTimeoutId = null;
-      }
-
-      if (!hovered) {
-        if (closeTimeoutId) {
-          clearTimeout(closeTimeoutId);
-          closeTimeoutId = null;
-        }
-
-        if (!canvas.hud.tokenNoteHover.hover) {
-          closeTimeoutId = setTimeout(() => {
-            // Only close/hide if a newer hover hasn't occurred.
-            if (seq !== hoverSeq) return;
-            canvas.hud.tokenNoteHover.hide();
-            canvas.hud.tokenNoteHover.close();
-          }, tooltipCloseDelay);
-        }
-      }
-
-      let displayTooltip = false;
-      if (!useHotkeyToOpenTooltip || (useHotkeyToOpenTooltip && hotKeyPressed)) {
-        displayTooltip = true;
-      }
-
-      if (hovered && displayTooltip) {
-        if (closeTimeoutId) {
-          clearTimeout(closeTimeoutId);
-          closeTimeoutId = null;
-        }
-
-        openTimeoutId = setTimeout(() => {
-          // Only open if a newer hover hasn't occurred.
-          if (seq !== hoverSeq) return;
-          if (note.interactionState === 1
-            && note.actor
-            && (note.actor.permission >= ownershipPermissionsRequired
-              || note.actor.ownership?.default === -1)) {
-            canvas.hud.tokenNoteHover.bind(note);
-          }
-        }, tooltipOpenDelay);
-      }
-    }
-  }
-});
+for (const hook of ['controlToken', 'renderTokenHUD', 'canvasPan', 'canvasTearDown', 'deleteToken']) {
+    Hooks.on(hook, hide);
+}

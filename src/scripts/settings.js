@@ -1,223 +1,170 @@
 import CONSTANTS from './constants.js';
 
+const ID = CONSTANTS.MODULE_ID;
+const key = (name) => `${ID}.Settings.${name}`;
+
+export const PLACEMENTS = ['nw-alt', 'nw', 'n', 'ne', 'ne-alt', 'w', 'e', 'sw-alt', 'sw', 's', 'se', 'se-alt'];
+
+const PLACEMENT_LABELS = {
+    'nw-alt': 'north-west-alt',
+    nw: 'north-west',
+    n: 'north',
+    ne: 'north-east',
+    'ne-alt': 'north-east-alt',
+    w: 'west',
+    e: 'east',
+    'sw-alt': 'south-west-alt',
+    sw: 'south-west',
+    s: 'south',
+    se: 'south-east',
+    'se-alt': 'south-east-alt',
+};
+
+export const SCREEN_POSITIONS = ['adjacent-to-token', 'top-left', 'top-right', 'bottom-left', 'bottom-right'];
+
+export const THEMES = [
+    'default', 'blue', 'dark', 'green', 'light', 'oceanic', 'orange', 'phosphor', 'purple', 'red', 'yellow', 'zinc',
+];
+
+export const HOTKEYS = ['ControlLeft', 'ControlRight', 'AltLeft', 'AltRight', 'MetaLeft', 'MetaRight'];
+
 /**
- * Register Settings
+ * Build a `choices` object mapping each value to its i18n label.
  *
- * @export
+ * @param {string[]} values
+ * @param {(value: string) => string} label
+ * @returns {Record<string, string>}
+ */
+function choices(values, label) {
+    return Object.fromEntries(values.map((value) => [value, label(value)]));
+}
+
+/**
+ * Register a setting with the module's naming conventions.
+ *
+ * @param {string} name      Setting key.
+ * @param {string} i18nName  Name of the i18n block under `Settings`.
+ * @param {object} config    Remaining setting config.
+ */
+function register(name, i18nName, config) {
+    game.settings.register(ID, name, {
+        name: key(`${i18nName}.Name`),
+        hint: key(`${i18nName}.Hint`),
+        scope: 'client',
+        config: true,
+        ...config,
+    });
+}
+
+/**
+ * Register all module settings.
  */
 export default function registerSettings() {
-  game.settings.register(CONSTANTS.MODULE_ID, 'hoverEnabled', {
-    name: `${CONSTANTS.MODULE_ID}.Settings.HoverEnabled.Name`,
-    hint: `${CONSTANTS.MODULE_ID}.Settings.HoverEnabled.Hint`,
-    scope: 'client',
-    type: Boolean,
-    default: true,
-    config: true,
-  });
+    register('hoverEnabled', 'HoverEnabled', { type: Boolean, default: true });
+    register('displayImages', 'DisplayImages', { type: Boolean, default: true });
+    register('displayPC', 'DisplayPC', { type: Boolean, default: true });
+    register('displayNPC', 'DisplayNPC', { type: Boolean, default: true });
 
-  game.settings.register(CONSTANTS.MODULE_ID, 'displayImages', {
-    name: `${CONSTANTS.MODULE_ID}.Settings.DisplayImages.Name`,
-    hint: `${CONSTANTS.MODULE_ID}.Settings.DisplayImages.Hint`,
-    scope: 'client',
-    type: Boolean,
-    default: true,
-    config: true,
-  });
+    register('ownershipPermissionsRequired', 'OwnershipPermissionsRequired', {
+        scope: 'world',
+        restricted: true,
+        type: Number,
+        default: 0,
+        choices: {
+            0: key('OwnershipPermissionsRequired.Choices.None'),
+            1: key('OwnershipPermissionsRequired.Choices.Limited'),
+            2: key('OwnershipPermissionsRequired.Choices.Observer'),
+            3: key('OwnershipPermissionsRequired.Choices.Owner'),
+        },
+    });
 
-  game.settings.register(CONSTANTS.MODULE_ID, 'displayPC', {
-    name: `${CONSTANTS.MODULE_ID}.Settings.DisplayPC.Name`,
-    hint: `${CONSTANTS.MODULE_ID}.Settings.DisplayPC.Hint`,
-    scope: 'client',
-    type: Boolean,
-    default: true,
-    config: true,
-  });
+    register('tooltipPlacement', 'TooltipPlacement', {
+        type: String,
+        default: 'e',
+        choices: choices(PLACEMENTS, (p) => key(`TooltipPlacement.Choices.${PLACEMENT_LABELS[p]}`)),
+    });
 
-  game.settings.register(CONSTANTS.MODULE_ID, 'displayNPC', {
-    name: `${CONSTANTS.MODULE_ID}.Settings.DisplayNPC.Name`,
-    hint: `${CONSTANTS.MODULE_ID}.Settings.DisplayNPC.Hint`,
-    scope: 'client',
-    type: Boolean,
-    default: true,
-    config: true,
-  });
+    register('tooltipScreenPosition', 'TooltipScreenPosition', {
+        type: String,
+        default: 'adjacent-to-token',
+        choices: choices(SCREEN_POSITIONS, (p) => key(`TooltipScreenPosition.Choices.${p}`)),
+    });
 
-  game.settings.register(CONSTANTS.MODULE_ID, 'ownershipPermissionsRequired', {
-    name: `${CONSTANTS.MODULE_ID}.Settings.OwnershipPermissionsRequired.Name`,
-    hint: `${CONSTANTS.MODULE_ID}.Settings.OwnershipPermissionsRequired.Hint`,
-    scope: 'world',
-    type: Number,
-    default: '0',
-    config: true,
-    restricted: true,
-    choices: {
-      0: 'None',
-      1: 'Limited',
-      2: 'Observer',
-      3: 'Owner',
-    },
-  });
+    register('smartPlacement', 'SmartPlacement', { type: Boolean, default: true });
 
-  game.settings.register(CONSTANTS.MODULE_ID, 'tooltipPlacement', {
-    name: `${CONSTANTS.MODULE_ID}.Settings.TooltipPlacement.Name`,
-    hint: `${CONSTANTS.MODULE_ID}.Settings.TooltipPlacement.Hint`,
-    scope: 'client',
-    config: true,
-    type: String,
-    default: `${CONSTANTS.MODULE_ID}.Settings.TooltipPlacement.Choices.east`,
-    choices: {
-      'nw-alt': `${CONSTANTS.MODULE_ID}.Settings.TooltipPlacement.Choices.north-west-alt`,
-      nw: `${CONSTANTS.MODULE_ID}.Settings.TooltipPlacement.Choices.north-west`,
-      n: `${CONSTANTS.MODULE_ID}.Settings.TooltipPlacement.Choices.north`,
-      ne: `${CONSTANTS.MODULE_ID}.Settings.TooltipPlacement.Choices.north-east`,
-      'ne-alt': `${CONSTANTS.MODULE_ID}.Settings.TooltipPlacement.Choices.north-east-alt`,
-      w: `${CONSTANTS.MODULE_ID}.Settings.TooltipPlacement.Choices.west`,
-      e: `${CONSTANTS.MODULE_ID}.Settings.TooltipPlacement.Choices.east`,
-      'sw-alt': `${CONSTANTS.MODULE_ID}.Settings.TooltipPlacement.Choices.south-west-alt`,
-      sw: `${CONSTANTS.MODULE_ID}.Settings.TooltipPlacement.Choices.south-west`,
-      s: `${CONSTANTS.MODULE_ID}.Settings.TooltipPlacement.Choices.south`,
-      se: `${CONSTANTS.MODULE_ID}.Settings.TooltipPlacement.Choices.south-east`,
-      'se-alt': `${CONSTANTS.MODULE_ID}.Settings.TooltipPlacement.Choices.south-east-alt`,
-    },
-  });
+    register('tooltipOpenDelay', 'TooltipOpenDelay', {
+        type: Number,
+        default: 200,
+        range: { min: 100, max: 3000, step: 100 },
+    });
 
-  game.settings.register(CONSTANTS.MODULE_ID, "tooltipScreenPosition", {
-    name: `${CONSTANTS.MODULE_ID}.Settings.TooltipScreenPosition.Name`,
-    hint: `${CONSTANTS.MODULE_ID}.Settings.TooltipScreenPosition.Hint`,
-    scope: "client",
-    config: true,
-    type: String,
-    default: `${CONSTANTS.MODULE_ID}.Settings.TooltipScreenPosition.Choices.adjacent-to-token`,
-    choices: {
-      'adjacent-to-token': `${CONSTANTS.MODULE_ID}.Settings.TooltipScreenPosition.Choices.adjacent-to-token`,
-      'top-left': `${CONSTANTS.MODULE_ID}.Settings.TooltipScreenPosition.Choices.top-left`,
-      'top-right': `${CONSTANTS.MODULE_ID}.Settings.TooltipScreenPosition.Choices.top-right`,
-      "bottom-left": `${CONSTANTS.MODULE_ID}.Settings.TooltipScreenPosition.Choices.bottom-left`,
-      "bottom-right": `${CONSTANTS.MODULE_ID}.Settings.TooltipScreenPosition.Choices.bottom-right`
-    },
-  });
+    register('tooltipCloseDelay', 'TooltipCloseDelay', {
+        type: Number,
+        default: 300,
+        range: { min: 100, max: 3000, step: 100 },
+    });
 
-  game.settings.register(CONSTANTS.MODULE_ID, 'smartPlacement', {
-    name: `${CONSTANTS.MODULE_ID}.Settings.SmartPlacement.Name`,
-    hint: `${CONSTANTS.MODULE_ID}.Settings.SmartPlacement.Hint`,
-    scope: 'client',
-    type: Boolean,
-    default: true,
-    config: true,
-  });
+    register('tooltipColor', 'TooltipColor', {
+        type: String,
+        default: 'system',
+        choices: choices(['system', ...THEMES], (t) => key(`TooltipColor.${t.charAt(0).toUpperCase()}${t.slice(1)}`)),
+    });
 
-  game.settings.register(CONSTANTS.MODULE_ID, 'tooltipOpenDelay', {
-    name: `${CONSTANTS.MODULE_ID}.Settings.TooltipOpenDelay.Name`,
-    hint: `${CONSTANTS.MODULE_ID}.Settings.TooltipOpenDelay.Hint`,
-    scope: 'client',
-    type: Number,
-    default: 200,
-    config: true,
-    range: { min: 100, max: 3000, step: 100 },
-  });
+    register('fontSize', 'FontSize', { type: String, default: '1rem' });
+    register('maxWidth', 'MaxWidth', { type: Number, default: 800 });
+    register('useMousePositionForCoordinates', 'UseMousePositionForCoordinates', { type: Boolean, default: false });
+    register('showTitle', 'ShowTitle', { type: Boolean, default: true });
+    register('hidePrivateNotes', 'HidePrivateNotes', { type: Boolean, default: false });
+    register('useHotkeyToOpenTooltip', 'UseHotkeyToOpenTooltip', { type: Boolean, default: false });
 
-  game.settings.register(CONSTANTS.MODULE_ID, 'tooltipCloseDelay', {
-    name: `${CONSTANTS.MODULE_ID}.Settings.TooltipCloseDelay.Name`,
-    hint: `${CONSTANTS.MODULE_ID}.Settings.TooltipCloseDelay.Hint`,
-    scope: 'client',
-    type: Number,
-    default: 300,
-    config: true,
-    range: { min: 100, max: 3000, step: 100 },
-  });
+    register('hotkeyToOpenTooltip', 'HotkeyToOpenTooltip', {
+        type: String,
+        default: 'ControlLeft',
+        choices: choices(HOTKEYS, (k) => key(`HotkeyToOpenTooltip.Choices.${k}`)),
+    });
+}
 
-  game.settings.register(CONSTANTS.MODULE_ID, 'tooltipColor', {
-    name: `${CONSTANTS.MODULE_ID}.Settings.TooltipColor.Name`,
-    hint: `${CONSTANTS.MODULE_ID}.Settings.TooltipColor.Hint`,
-    scope: 'client',
-    config: true,
-    type: String,
-    default: 'system',
-    choices: {
-      system: `${CONSTANTS.MODULE_ID}.Settings.TooltipColor.System`,
-      default: `${CONSTANTS.MODULE_ID}.Settings.TooltipColor.Default`,
-      blue: `${CONSTANTS.MODULE_ID}.Settings.TooltipColor.Blue`,
-      dark: `${CONSTANTS.MODULE_ID}.Settings.TooltipColor.Dark`,
-      green: `${CONSTANTS.MODULE_ID}.Settings.TooltipColor.Green`,
-      light: `${CONSTANTS.MODULE_ID}.Settings.TooltipColor.Light`,
-      oceanic: `${CONSTANTS.MODULE_ID}.Settings.TooltipColor.Oceanic`,
-      orange: `${CONSTANTS.MODULE_ID}.Settings.TooltipColor.Orange`,
-      phosphor: `${CONSTANTS.MODULE_ID}.Settings.TooltipColor.Phosphor`,
-      purple: `${CONSTANTS.MODULE_ID}.Settings.TooltipColor.Purple`,
-      red: `${CONSTANTS.MODULE_ID}.Settings.TooltipColor.Red`,
-      yellow: `${CONSTANTS.MODULE_ID}.Settings.TooltipColor.Yellow`,
-      zinc: `${CONSTANTS.MODULE_ID}.Settings.TooltipColor.Zinc`,
-    },
-  });
+/**
+ * @typedef {object} TooltipSettings
+ * @property {boolean} hoverEnabled
+ * @property {number} ownershipPermissionsRequired
+ * @property {string} placement
+ * @property {string} screenPosition
+ * @property {boolean} smartPlacement
+ * @property {number} openDelay
+ * @property {number} closeDelay
+ * @property {string} theme
+ * @property {string} fontSize
+ * @property {number} maxWidth
+ * @property {boolean} useMousePosition
+ * @property {boolean} showTitle
+ * @property {boolean} useHotkey
+ * @property {string} hotkey
+ */
 
-  game.settings.register(CONSTANTS.MODULE_ID, 'fontSize', {
-    name: `${CONSTANTS.MODULE_ID}.Settings.FontSize.Name`,
-    hint: `${CONSTANTS.MODULE_ID}.Settings.FontSize.Hint`,
-    scope: 'client',
-    type: String,
-    default: '1rem',
-    config: true,
-  });
-
-  game.settings.register(CONSTANTS.MODULE_ID, 'maxWidth', {
-    name: `${CONSTANTS.MODULE_ID}.Settings.MaxWidth.Name`,
-    hint: `${CONSTANTS.MODULE_ID}.Settings.MaxWidth.Hint`,
-    scope: 'client',
-    type: Number,
-    default: 800,
-    config: true,
-  });
-
-  game.settings.register(CONSTANTS.MODULE_ID, 'useMousePositionForCoordinates', {
-    name: `${CONSTANTS.MODULE_ID}.Settings.UseMousePositionForCoordinates.Name`,
-    hint: `${CONSTANTS.MODULE_ID}.Settings.UseMousePositionForCoordinates.Hint`,
-    scope: 'client',
-    config: true,
-    default: false,
-    type: Boolean,
-  });
-
-  game.settings.register(CONSTANTS.MODULE_ID, 'showTitle', {
-    name: `${CONSTANTS.MODULE_ID}.Settings.ShowTitle.Name`,
-    hint: `${CONSTANTS.MODULE_ID}.Settings.ShowTitle.Hint`,
-    scope: 'client',
-    config: true,
-    default: true,
-    type: Boolean,
-  });
-
-  game.settings.register(CONSTANTS.MODULE_ID, 'hidePrivateNotes', {
-    name: `${CONSTANTS.MODULE_ID}.Settings.HidePrivateNotes.Name`,
-    hint: `${CONSTANTS.MODULE_ID}.Settings.HidePrivateNotes.Hint`,
-    scope: 'client',
-    config: true,
-    default: false,
-    type: Boolean,
-  });
-
-  game.settings.register(CONSTANTS.MODULE_ID, 'useHotkeyToOpenTooltip', {
-    name: `${CONSTANTS.MODULE_ID}.Settings.UseHotkeyToOpenTooltip.Name`,
-    hint: `${CONSTANTS.MODULE_ID}.Settings.UseHotkeyToOpenTooltip.Hint`,
-    scope: 'client',
-    config: true,
-    default: false,
-    type: Boolean,
-  });
-
-  game.settings.register(CONSTANTS.MODULE_ID, "hotkeyToOpenTooltip", {
-    name: `${CONSTANTS.MODULE_ID}.Settings.HotkeyToOpenTooltip.Name`,
-    hint: `${CONSTANTS.MODULE_ID}.Settings.HotkeyToOpenTooltip.Hint`,
-    scope: "client",
-    config: true,
-    type: String,
-    default: "ControlLeft",
-    choices: {
-      'ControlLeft': `${CONSTANTS.MODULE_ID}.Settings.HotkeyToOpenTooltip.Choices.ControlLeft`,
-      'ControlRight': `${CONSTANTS.MODULE_ID}.Settings.HotkeyToOpenTooltip.Choices.ControlRight`,
-      "AltLeft": `${CONSTANTS.MODULE_ID}.Settings.HotkeyToOpenTooltip.Choices.AltLeft`,
-      "AltRight": `${CONSTANTS.MODULE_ID}.Settings.HotkeyToOpenTooltip.Choices.AltRight`,
-      'MetaLeft': `${CONSTANTS.MODULE_ID}.Settings.HotkeyToOpenTooltip.Choices.MetaLeft`,
-      'MetaRight': `${CONSTANTS.MODULE_ID}.Settings.HotkeyToOpenTooltip.Choices.MetaRight`
-    },
-  });
+/**
+ * Read the tooltip settings once, validating values that may have been stored by older versions.
+ *
+ * @param {(name: string) => unknown} get  Setting accessor, e.g. `(n) => game.settings.get(ID, n)`.
+ * @returns {TooltipSettings}
+ */
+export function readTooltipSettings(get) {
+    const oneOf = (value, allowed, fallback) => (allowed.includes(value) ? value : fallback);
+    const number = (value, fallback) => (Number.isFinite(Number(value)) ? Number(value) : fallback);
+    return {
+        hoverEnabled: Boolean(get('hoverEnabled')),
+        ownershipPermissionsRequired: number(get('ownershipPermissionsRequired'), 0),
+        placement: oneOf(get('tooltipPlacement'), PLACEMENTS, 'e'),
+        screenPosition: oneOf(get('tooltipScreenPosition'), SCREEN_POSITIONS, 'adjacent-to-token'),
+        smartPlacement: Boolean(get('smartPlacement')),
+        openDelay: number(get('tooltipOpenDelay'), 200),
+        closeDelay: number(get('tooltipCloseDelay'), 300),
+        theme: String(get('tooltipColor') ?? 'system'),
+        fontSize: String(get('fontSize') || '1rem'),
+        maxWidth: number(get('maxWidth'), 800),
+        useMousePosition: Boolean(get('useMousePositionForCoordinates')),
+        showTitle: Boolean(get('showTitle')),
+        useHotkey: Boolean(get('useHotkeyToOpenTooltip')),
+        hotkey: String(get('hotkeyToOpenTooltip') ?? 'ControlLeft'),
+    };
 }

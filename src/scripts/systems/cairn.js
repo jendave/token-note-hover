@@ -1,48 +1,18 @@
-import CONSTANTS from "../constants.js";
-import { processNotes } from "../textUtil.js";
-
-export async function cairn(actor, displayImages) {
-    // Using a guard here looks cleaner
-    if (!actor) {
-        return null;
-    }
-    const actorIsOwner = actor.isOwner ?? true;
-
-    switch (actor.type) {
-        case "character":
-            if (game.settings.get(CONSTANTS.MODULE_ID, "displayPC")) {
-                return await getCharacterNotes(displayImages, actor, actorIsOwner);
-            } else {
-                return null;
-            }
-        case "npc":
-            if (game.settings.get(CONSTANTS.MODULE_ID, "displayNPC")) {
-                return await getCharacterNotes(displayImages, actor, actorIsOwner);
-            } else {
-                return null;
-            }
-        default:
-            return null;
-    }
+/** Cairn. Labels come from the Cairn system's own translations. */
+function render(actor, h) {
+    const background = h.get('system.background');
+    const label = actor.type === 'npc' ? h.t('CAIRN.Role') : h.t('CAIRN.Background');
+    return h.joinHTML(
+        h.labelled(label, background),
+        h.section(h.t('CAIRN.Description'), h.first('system.biography', 'system.description')),
+        h.section(h.t('CAIRN.Notes'), h.get('system.notes')),
+    );
 }
 
-async function getCharacterNotes(displayImages, actor, actorIsOwner) {
-    const background = game.i18n.localize("CAIRN.Background");
-    const role = game.i18n.localize("CAIRN.Role");
-    const description = game.i18n.localize("CAIRN.Description");
-    let content = "";
-    if (actor.system.background != null && actor.system.background != "") {
-        content = content.concat(actor.type == "npc" ? `<p><b>${role}:</b>` : `<p><b>${background}:</b>`);
-        content = content.concat(` ${actor.system.background}</p>`);
-    }
-    if (actor.system.biography != null && actor.system.biography != "") {
-        content = content.concat(`<b>${description}:</b><br><p>${actor.system.biography}</p>`);
-    } else if (actor.system.description != null && actor.system.description != "") {
-        content = content.concat(`<b>${description}:</b><br>${actor.system.description}`);
-    }
-    if (actor.system.notes != null && actor.system.notes != "") {
-        const Notes = game.i18n.localize("CAIRN.Notes");
-        content = content.concat(`<b>${Notes}:</b>${actor.system.notes}`);
-    }
-    return await processNotes(content, actorIsOwner, displayImages);
-}
+export default {
+    id: 'cairn',
+    types: {
+        character: { show: 'pc', render },
+        npc: { show: 'npc', render },
+    },
+};

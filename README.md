@@ -9,16 +9,11 @@
 
 The `Token Note Hover` module displays the note of a hovered-over token in a tooltip. Links, images and scrolling in the tooltip are supported.
 
-The tooltip will not display if the note is empty or while the token is being dragged.
-
-## FoundryVTT Compatibility
-
-* [Token Note Hover](https://foundryvtt.com/packages/token-note-hover) 3.0.0 and above only run on [FoundryVTT v13](https://foundryvtt.com/releases/13.341) and above.
-* [Token Note Hover](https://foundryvtt.com/packages/token-note-hover) 2.1.17 and below only run on [FoundryVTT v12](https://foundryvtt.com/releases/12.331).
+The tooltip will not display if the note is empty or while the token is being dragged. It closes when the canvas is panned or zoomed.
 
 ## System Support
 
-[Token Note Hover](https://foundryvtt.com/packages/token-note-hover) 4.0.0 and above supports both [API Hooks](#token-note-hover-api) and [Direct System Support](#directly-supported-systems) to enable the hovered-over tooltip display.
+[Token Note Hover](https://foundryvtt.com/packages/token-note-hover) supports both [API Hooks](#token-note-hover-api) and [Direct System Support](#directly-supported-systems) to enable the hovered-over tooltip display.
 
 ### Token Note Hover API
 
@@ -38,6 +33,12 @@ tokenNoteHover.createContent(
 * actor: the actor whose token is being hovered over
 * displayImages: if images should be displayed
 * contentMap: a map containing the HTML content to be displayed in the hovered note.
+
+#### Hook Behaviour
+
+* `contentMap.content` holds the notes the module found for the actor, as raw HTML, or an empty string if there are none. Replace it or append to it.
+* After all listeners have run, the content is enriched once (links, rolls, embeds). Secret blocks are shown only to users who own the actor, and images are removed when `displayImages` is off.
+* If the content is empty after the hook, no tooltip is shown.
 
 #### Example of Using the API to Display a Hovered Note
 
@@ -94,7 +95,7 @@ Many systems are directly supported by [Token Note Hover](https://foundryvtt.com
 * [Forbidden Lands](#forbidden-lands)
 * [GURPS 4th Edition Game Aid (Unofficial)](#gurps-4th-edition-game-aid-unofficial)
 * [Ironsworn/Starforged](#ironswornstarforged)
-* [LANCER](https://foundryvtt.com/packages/lancer)
+* [LANCER](#lancer)
 * [Level Up: Advanced 5th Edition](#level-up-advanced-5th-edition)
 * [Mutant Year Zero](#mutant-year-zero)
 * [Old-School Essentials](#old-school-essentials)
@@ -163,15 +164,13 @@ https://github.com/jendave/token-note-hover/releases/download/2.1.17/module.json
 
 For questions, feature requests or bug reports, please open an [issue](https://github.com/jendave/token-note-hover/issues).
 
-[Pull requests](https://github.com/jendave/token-note-hover/pulls) are welcome. Please include a reason for the request or create an issue before starting one.
+[Pull requests](https://github.com/jendave/token-note-hover/pulls) are welcome. Please include a reason for the request or create an issue before starting one. See [CONTRIBUTING.md](CONTRIBUTING.md) for how to add support for a new system.
 
 ## Troubleshooting and Tips
 
 * If the hover does not work or causes the sidebar to move unexpectedly try the following:
   * In the `Configure Settings`, uncheck the `Hover Enabled` box, save the settings, reload the screen, then re-check the `Hover Enabled` box.
   * Try uninstalling and re-installing the module.
-* If the hovered note appears in the upper left corner unexpectedly:
-  * Open `Configure Settings`, select `Token Note Hover` and re-save the settings.
 * The Token Note will not display if the token is selected or showing a HUD.
   * This ensures the note does not display when the token is being used to show other attributes.
   * In the `Configure Settings` dialog, enable the `Core` setting checkbox for `Left-Click to Release Objects` to de-select objects easily.
@@ -179,9 +178,6 @@ For questions, feature requests or bug reports, please open an [issue](https://g
 ### Other Recommended Modules
 
 * [Zoom/Pan Options](https://foundryvtt.com/packages/zoom-pan-options) for `Zoom Around Cursor` setting.
-  * Note that this and [Lock View](https://foundryvtt.com/packages/LockView) conflict with each other.
-* [Lock View](https://foundryvtt.com/packages/LockView) to prevent zooming from affecting the tooltip placement.
-  * Note that this and [Zoom/Pan Options](https://foundryvtt.com/packages/zoom-pan-options) conflict with each other.
 * [Force Client Settings](https://foundryvtt.com/packages/force-client-settings) for forcing chosen settings for clients to the defaults provided by the GM.
 
 ## Screenshots and Note Locations
@@ -195,9 +191,9 @@ For questions, feature requests or bug reports, please open an [issue](https://g
 | Actor Type    | Note Location      |
 | ------------- | ------------------ |
 | **Character** | Notes              |
-| **NPC**       | Notes              |
-| **Object**    | Object Description |
-| **Trap**      | Trap Description   |
+| **NPC**       | Notes (GM only)              |
+| **Object**    | Object Description (GM only) |
+| **Trap**      | Trap Description (GM only)   |
 
 ### Alien RPG
 
@@ -346,12 +342,12 @@ Then in a Character Actor, use the Template with the following fields:
 
 ![Screenshot](https://github.com/jendave/token-note-hover/blob/main/docs/screenshot_deltagreen.jpg?raw=true)
 
-| Actor Type    | Note Location |
-| ------------- | ------------- |
-| **Agent**     | Notes         |
-| **NPC**       | Notes         |
-| **Unnatural** | Notes         |
-| **Vehicle**   | Notes         |
+| Actor Type    | Note Location                     |
+| ------------- | --------------------------------- |
+| **Agent**     | Physical Description/Notes        |
+| **NPC**       | Notes                             |
+| **Unnatural** | Notes                             |
+| **Vehicle**   | Notes                             |
 
 ### Dragonbane - Drakar och Demoner
 
@@ -429,7 +425,7 @@ Then in a Character Actor, use the Template with the following fields:
 
 | Actor Type        | Note Location |
 | ----------------- | ------------- |
-| **New Character** | Notes         |
+| **New Character** | Notes (GM only if the notes are marked GM-only on the sheet) |
 
 ### Forbidden Lands
 
@@ -463,7 +459,7 @@ Then in a Character Actor, use the Template with the following fields:
 
 | Actor Type       | Note Location   |
 | ---------------- | --------------- |
-| **Character**    | Notes           |
+| **Character**    | Notes (Starforged sheet) or Biography (Ironsworn sheet) |
 | **Location**     | Text entry area |
 | **NPC**          | Text entry area |
 | **Shared Sheet** | Notes           |
@@ -483,7 +479,7 @@ Then in a Character Actor, use the Template with the following fields:
 | -------------- | ------------- |
 | **Deployable** | Details       |
 | **Mech**       | [None]        |
-| **NPC**        | Notes         |
+| **NPC**        | Notes (GM only) |
 | **Pilot**      | Notes         |
 
 ### Level Up: Advanced 5th Edition
@@ -562,7 +558,7 @@ Then in a Character Actor, use the Template with the following fields:
 | Actor Type               | Note Location         |
 | ------------------------ | --------------------- |
 | **Player Character**     | Biography Appearance  |
-| **Non-player Character** | Notes Description     |
+| **Non-player Character** | Notes Description & Private Notes (GM only) |
 | **Army**                 | Description           |
 | **Familiar**             | Creature Type         |
 | **Hazard**               | Description           |
@@ -807,6 +803,8 @@ Then in a Character Actor, use the Template with the following fields:
 | **Story Character** | Notes - Public Notes & Private Notes     |
 | **Vampire**         | Notes - Public Notes & Private Notes     |
 | **Werewolf**        | Notes - Public Notes & Private Notes     |
+
+> Private and Storyteller notes are shown only to the actor's owners.
 
 ## Credits
 
