@@ -12,6 +12,7 @@ const baseSettings = {
     theme: 'default',
     fontSize: '1rem',
     maxWidth: 800,
+    maxLines: 0,
     useMousePosition: false,
     showTitle: true,
     useHotkey: false,
@@ -242,6 +243,22 @@ describe('TooltipController', () => {
         expect(element.style.getPropertyValue('--tnh-max-width')).toBe('500px');
         expect(element.dataset.placement).toBe('e');
         expect(element.style.left).toBe('160px');
+    });
+
+    it('limits the body to the maximum lines and clears the limit for the next tooltip', async () => {
+        let current;
+        ({ controller, settings: current } = setup({ settings: { maxLines: 12 } }));
+        controller.onHover(makeToken('A'), true);
+        await vi.advanceTimersByTimeAsync(200);
+        const { element } = controller;
+        expect(element.dataset.maxLines).toBe('12');
+        expect(element.style.getPropertyValue('--tnh-max-lines')).toBe('12');
+
+        current.maxLines = 0;
+        controller.onHover(makeToken('B'), true);
+        await vi.advanceTimersByTimeAsync(200);
+        expect(element.dataset.maxLines).toBeUndefined();
+        expect(element.style.getPropertyValue('--tnh-max-lines')).toBe('');
     });
 
     it('uses a screen corner when configured', async () => {

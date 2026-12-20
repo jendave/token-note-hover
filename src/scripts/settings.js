@@ -112,6 +112,11 @@ export default function registerSettings() {
 
     register('fontSize', 'FontSize', { type: String, default: '1rem' });
     register('maxWidth', 'MaxWidth', { type: Number, default: 800 });
+    register('maxLines', 'MaxLines', {
+        type: Number,
+        default: 0,
+        range: { min: 0, max: 100, step: 1 },
+    });
     register('useMousePositionForCoordinates', 'UseMousePositionForCoordinates', { type: Boolean, default: false });
     register('showTitle', 'ShowTitle', { type: Boolean, default: true });
     register('hidePrivateNotes', 'HidePrivateNotes', { type: Boolean, default: false });
@@ -136,6 +141,7 @@ export default function registerSettings() {
  * @property {string} theme
  * @property {string} fontSize
  * @property {number} maxWidth
+ * @property {number} maxLines  Visible body lines before scrolling; 0 keeps the default height.
  * @property {boolean} useMousePosition
  * @property {boolean} showTitle
  * @property {boolean} useHotkey
@@ -162,6 +168,7 @@ export function readTooltipSettings(get) {
         theme: String(get('tooltipColor') ?? 'system'),
         fontSize: String(get('fontSize') || '1rem'),
         maxWidth: number(get('maxWidth'), 800),
+        maxLines: Math.max(0, Math.floor(number(get('maxLines'), 0))),
         useMousePosition: Boolean(get('useMousePositionForCoordinates')),
         showTitle: Boolean(get('showTitle')),
         useHotkey: Boolean(get('useHotkeyToOpenTooltip')),

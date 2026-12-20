@@ -30,10 +30,39 @@
 }
 
 #token-note-hover .token-note-hover-hud-container {
-  max-height: 500px;
-  overflow-y: auto;
   overflow-wrap: anywhere;
-  scrollbar-width: thin;
+}
+
+/* Only the body scrolls, so the title stays visible. */
+#token-note-hover .token-note-hover-hud-body {
+  --tnh-body-max-height: 500px;
+  max-height: min(var(--tnh-body-max-height), calc(100vh - 40px));
+  overflow-y: auto;
+  /*
+   * Foundry sets scrollbar-width/scrollbar-color on every element; while either is set, Chromium ignores
+   * ::-webkit-scrollbar and uses macOS overlay scrollbars that stay hidden until scrolled. Resetting them
+   * keeps a visible scrollbar whenever the note is longer than the tooltip.
+   */
+  scrollbar-width: auto;
+  scrollbar-color: auto;
+}
+
+#token-note-hover .token-note-hover-hud-body::-webkit-scrollbar {
+  width: 8px;
+}
+
+#token-note-hover .token-note-hover-hud-body::-webkit-scrollbar-track {
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--tnh-color) 15%, transparent);
+}
+
+#token-note-hover .token-note-hover-hud-body::-webkit-scrollbar-thumb {
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--tnh-color) 55%, transparent);
+}
+
+#token-note-hover[data-max-lines] .token-note-hover-hud-body {
+  --tnh-body-max-height: calc(var(--tnh-max-lines) * 1lh);
 }
 
 #token-note-hover img {

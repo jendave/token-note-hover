@@ -2,6 +2,12 @@
 
 [Token Note Hover](https://foundryvtt.com/packages/token-note-hover)
 
+## [5.1.0](https://github.com/jendave/token-note-hover/blob/main/CHANGELOG.md) (unreleased)
+
+* Added a "Maximum Lines" setting that sets how many lines of the note are shown before the tooltip scrolls. 0 (the default) keeps the previous 500px height. ([#7](https://github.com/jendave/token-note-hover/issues/7))
+* The tooltip title now stays in place while the note scrolls, and the tooltip is never taller than the screen.
+* The tooltip's scroll bar is always visible when the note is longer than the tooltip, including on macOS.
+
 ## [5.0.0](https://github.com/jendave/token-note-hover/blob/main/CHANGELOG.md) (2026-12-13)
 
 * The tooltip is now built into the module instead of relying on the jQuery PowerTip library.

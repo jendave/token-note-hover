@@ -93,6 +93,10 @@
         "Name": "Maximum Width",
         "Hint": "The maximum width in px the token note display can grow to before it will force wrapping."
       },
+      "MaxLines": {
+        "Name": "Maximum Lines",
+        "Hint": "The number of note lines shown before the token note display scrolls. Set to 0 to keep the default height."
+      },
       "UseMousePositionForCoordinates": {
         "Name": "Use Mouse Position for Tooltip Coordinates",
         "Hint": "Use mouse position to display the tooltip. Overrides the Tooltip Position on Screen setting."

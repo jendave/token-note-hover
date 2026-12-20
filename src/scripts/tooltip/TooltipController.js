@@ -181,6 +181,13 @@ export default class TooltipController {
         element.dataset.theme = this.deps.resolveTheme(settings.theme);
         element.style.setProperty('--tnh-font-size', settings.fontSize);
         element.style.setProperty('--tnh-max-width', `${settings.maxWidth}px`);
+        if (settings.maxLines > 0) {
+            element.style.setProperty('--tnh-max-lines', String(settings.maxLines));
+            element.dataset.maxLines = String(settings.maxLines);
+        } else {
+            element.style.removeProperty('--tnh-max-lines');
+            delete element.dataset.maxLines;
+        }
 
         const doc = this.deps.doc;
         const container = doc.createElement('div');

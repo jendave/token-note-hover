@@ -22,4 +22,13 @@ describe('readTooltipSettings', () => {
         const settings = readTooltipSettings((name) => stored[name]);
         expect(settings).toMatchObject({ placement: 'sw-alt', screenPosition: 'top-right', theme: 'zinc' });
     });
+
+    it('reads the maximum lines as a whole number of zero or more', () => {
+        const read = (maxLines) => readTooltipSettings((name) => ({ maxLines })[name]).maxLines;
+        expect(read(undefined)).toBe(0);
+        expect(read('abc')).toBe(0);
+        expect(read(-5)).toBe(0);
+        expect(read(12.7)).toBe(12);
+        expect(read('20')).toBe(20);
+    });
 });

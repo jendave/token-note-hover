@@ -126,6 +126,7 @@ Many systems are directly supported by [Token Note Hover](https://foundryvtt.com
 
 * Tooltip themes.
 * Placement, display delay, display window size and font size customization.
+* Limit the number of note lines shown before the tooltip scrolls.
 * Note can appear adjacent to the token or in a corner of the screen.
 * Enable/Disable notes for PCs and NPCs.
 * Show/hide note images for tooltip display.
